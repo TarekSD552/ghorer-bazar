@@ -50,22 +50,42 @@ class CheckoutController extends Controller
     public function uploadPaymentProof(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => ['required', 'image', 'max:5120'],
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
         ]);
 
         $file = $request->file('file');
         $dir = public_path('uploads/payment-proofs');
-        if (! is_dir($dir)) {
-            mkdir($dir, 0755, true);
-        }
-
         $ext = $file->getClientOriginalExtension() ?: 'jpg';
         $filename = Str::random(24).'.'.$ext;
-        $file->move($dir, $filename);
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+        $bytes = @file_get_contents($file->getRealPath());
 
-        return response()->json([
-            'url' => $request->getSchemeAndHttpHost().'/uploads/payment-proofs/'.$filename,
-        ]);
+        try {
+            if (! is_dir($dir)) {
+                @mkdir($dir, 0775, true);
+            }
+            if (is_dir($dir) && is_writable($dir)) {
+                $file->move($dir, $filename);
+                $baseUrl = $request->getSchemeAndHttpHost();
+                if (str_contains($request->getHost(), 'onrender.com')) {
+                    $baseUrl = preg_replace('/^http:/i', 'https:', $baseUrl);
+                }
+
+                return response()->json([
+                    'url' => $baseUrl.'/uploads/payment-proofs/'.$filename,
+                ]);
+            }
+        } catch (\Throwable) {
+            // Fall back to Data URI when container filesystem is not writable
+        }
+
+        if ($bytes !== false) {
+            return response()->json([
+                'url' => 'data:'.$mime.';base64,'.base64_encode($bytes),
+            ]);
+        }
+
+        return response()->json(['message' => 'Could not upload screenshot.'], 500);
     }
 
     public function saveAbandonedCheckout(Request $request): JsonResponse

@@ -100,29 +100,45 @@ class AdminController extends Controller
     public function uploadMedia(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => ['required', 'image', 'max:5120'],
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,ico,svg', 'max:5120'],
         ]);
 
         $file = $request->file('file');
         $folder = 'uploads/'.now()->format('Ym');
-        $filename = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
+        $ext = $file->getClientOriginalExtension() ?: 'png';
+        $filename = Str::uuid()->toString().'.'.$ext;
         $destination = public_path($folder);
+        $mime = $file->getMimeType() ?: 'image/png';
+        $bytes = @file_get_contents($file->getRealPath());
 
-        if (! is_dir($destination)) {
-            mkdir($destination, 0755, true);
+        try {
+            if (! is_dir($destination)) {
+                @mkdir($destination, 0775, true);
+            }
+            if (is_dir($destination) && is_writable($destination)) {
+                $file->move($destination, $filename);
+                $baseUrl = $request->getSchemeAndHttpHost();
+                if (str_contains($request->getHost(), 'onrender.com')) {
+                    $baseUrl = preg_replace('/^http:/i', 'https:', $baseUrl);
+                }
+
+                return response()->json([
+                    'url' => "{$baseUrl}/{$folder}/{$filename}",
+                    'path' => "/{$folder}/{$filename}",
+                ]);
+            }
+        } catch (\Throwable) {
+            // Fall back to Data URI when container filesystem is not writable
         }
 
-        $file->move($destination, $filename);
-
-        $baseUrl = $request->getSchemeAndHttpHost();
-        if (str_contains($request->getHost(), 'onrender.com')) {
-            $baseUrl = preg_replace('/^http:/i', 'https:', $baseUrl);
+        if ($bytes !== false) {
+            return response()->json([
+                'url' => 'data:'.$mime.';base64,'.base64_encode($bytes),
+                'path' => null,
+            ]);
         }
 
-        return response()->json([
-            'url' => "{$baseUrl}/{$folder}/{$filename}",
-            'path' => "/{$folder}/{$filename}",
-        ]);
+        return response()->json(['message' => 'Could not store uploaded file.'], 500);
     }
 
     // --- PRODUCTS CRUD ---

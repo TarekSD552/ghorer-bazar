@@ -64,7 +64,10 @@ export default function AdminProfileSettingsPage() {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
       body: formData,
     });
-    const json = await res.json();
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(json.message || `Upload failed (${res.status})`);
+    }
     return json.url || null;
   };
 
@@ -196,6 +199,7 @@ export default function AdminProfileSettingsPage() {
                   const file = e.target.files?.[0];
                   if (!file || !token) return;
                   setUploadingAvatar(true);
+                  setAccountError("");
                   try {
                     const url = await uploadFile(file);
                     if (url) {
@@ -208,6 +212,8 @@ export default function AdminProfileSettingsPage() {
                       window.dispatchEvent(new Event("gb:settings-updated"));
                       setAccountSaved("Profile photo updated.");
                     }
+                  } catch (err) {
+                    setAccountError(err instanceof Error ? err.message : "Failed to upload photo");
                   } finally {
                     setUploadingAvatar(false);
                     e.target.value = "";
