@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #111827;
+  --gb-orange: #f58220;
+  --gb-orange-hover: #df6f10;
+  --gb-teal: #0b2d2a;
+  --gb-teal-hover: #13443f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-gb-orange: var(--gb-orange);
+  --color-gb-teal: var(--gb-teal);
+  --font-sans: var(--font-plus-jakarta), var(--font-hind-siliguri), system-ui, sans-serif;
+}
+
+body {
+  background: #ffffff;
+  color: #111827;
+  font-family: var(--font-sans);
+}
