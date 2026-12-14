@@ -114,8 +114,13 @@ class AdminController extends Controller
 
         $file->move($destination, $filename);
 
+        $baseUrl = $request->getSchemeAndHttpHost();
+        if (str_contains($request->getHost(), 'onrender.com')) {
+            $baseUrl = preg_replace('/^http:/i', 'https:', $baseUrl);
+        }
+
         return response()->json([
-            'url' => url("/{$folder}/{$filename}"),
+            'url' => "{$baseUrl}/{$folder}/{$filename}",
             'path' => "/{$folder}/{$filename}",
         ]);
     }

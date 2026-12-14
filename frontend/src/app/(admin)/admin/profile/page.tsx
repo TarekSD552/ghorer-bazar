@@ -310,49 +310,6 @@ export default function AdminProfileSettingsPage() {
           />
         </div>
 
-        <div className="flex items-center gap-4 pb-2">
-          <div className="w-16 h-16 rounded-full bg-[#0B2D2A] text-white font-bold text-xl flex items-center justify-center overflow-hidden border-2 border-gray-200 shrink-0">
-            {adminAvatarUrl ? (
-              <img src={adminAvatarUrl} alt={name || "Admin"} className="w-full h-full object-cover" />
-            ) : (
-              name?.charAt(0).toUpperCase() || "A"
-            )}
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-gray-700">Admin Profile Photo</p>
-            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-300 bg-gray-50 hover:bg-gray-100 text-xs font-semibold text-gray-700 cursor-pointer">
-              <Upload className="w-3.5 h-3.5" />
-              {uploadingAvatar ? "Uploading..." : "Upload Photo"}
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (!file || !token) return;
-                  setUploadingAvatar(true);
-                  try {
-                    const url = await uploadFile(file);
-                    if (url) {
-                      setAdminAvatarUrl(url);
-                      await apiFetch("/admin/settings", {
-                        method: "PUT",
-                        token,
-                        body: JSON.stringify({ settings: { admin_avatar_url: url } }),
-                      });
-                      window.dispatchEvent(new Event("gb:settings-updated"));
-                      setAccountSaved("Profile photo updated.");
-                    }
-                  } finally {
-                    setUploadingAvatar(false);
-                    e.target.value = "";
-                  }
-                }}
-              />
-            </label>
-          </div>
-        </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Logo */}
           <div className="p-4 border border-gray-200 rounded-xl space-y-3">
