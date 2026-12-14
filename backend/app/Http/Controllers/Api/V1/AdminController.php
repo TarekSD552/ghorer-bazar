@@ -29,6 +29,7 @@ class AdminController extends Controller
 {
     public function analytics(): JsonResponse
     {
+        $this->ensureOrderSoftDeletes();
         $totalRevenuePaisa = (int) Order::query()
             ->whereNotIn('status', ['cancelled', 'refunded'])
             ->sum('total_paisa');
