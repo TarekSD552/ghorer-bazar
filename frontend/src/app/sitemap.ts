@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 import { API_BASE_URL } from "@/lib/api";
 import type { Category, Product } from "@/lib/types";
 
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const entries: MetadataRoute.Sitemap = [
@@ -11,8 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const [catRes, prodRes] = await Promise.all([
-      fetch(`${API_BASE_URL}/categories`),
-      fetch(`${API_BASE_URL}/products?per_page=48`),
+      fetch(`${API_BASE_URL}/categories`, { signal: AbortSignal.timeout(5000) }),
+      fetch(`${API_BASE_URL}/products?per_page=48`, { signal: AbortSignal.timeout(5000) }),
     ]);
     if (catRes.ok) {
       const cats: { data: Category[] } = await catRes.json();
