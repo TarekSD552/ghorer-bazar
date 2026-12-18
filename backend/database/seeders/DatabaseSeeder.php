@@ -18,6 +18,13 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $adminEmail = config('admin.email');
+        $adminPassword = config('admin.password');
+
+        if (! is_string($adminEmail) || $adminEmail === '' || ! is_string($adminPassword) || $adminPassword === '') {
+            throw new \RuntimeException('ADMIN_EMAIL and ADMIN_PASSWORD must be set before seeding the database.');
+        }
+
         // Roles & Permissions
         $permissions = [
             'manage-products',
@@ -45,11 +52,11 @@ class DatabaseSeeder extends Seeder
 
         // Default Admin & Customer
         $admin = User::firstOrCreate(
-            ['email' => 'admin@ghorerbazar.com'],
+            ['email' => $adminEmail],
             [
                 'name' => 'Ghorer Bazar Admin',
                 'phone' => '01700000000',
-                'password' => Hash::make('Admin@2026!'),
+                'password' => Hash::make($adminPassword),
             ]
         );
         $admin->assignRole('super-admin');

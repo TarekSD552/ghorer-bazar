@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Catalog\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
@@ -79,6 +80,8 @@ it('never simulates online payment success and rolls back transaction when gatew
 it('enforces RBAC on admin analytics endpoint', function () {
     $customer = User::where('email', 'customer@ghorerbazar.com')->firstOrFail();
     $admin = User::where('email', 'admin@ghorerbazar.com')->firstOrFail();
+
+    expect(Hash::check(config('admin.password'), $admin->password))->toBeTrue();
 
     $this->actingAs($customer, 'sanctum')
         ->getJson('/api/v1/admin/analytics')
