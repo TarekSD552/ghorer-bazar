@@ -17,10 +17,10 @@ it('returns health status', function () {
         ->assertJsonPath('status', 'ok');
 });
 
-it('lists all 14 storefront navigation categories and seeded products', function () {
+it('lists all 13 storefront navigation categories and seeded products', function () {
     $this->getJson('/api/v1/categories')
         ->assertOk()
-        ->assertJsonCount(14, 'data');
+        ->assertJsonCount(13, 'data');
 
     $this->getJson('/api/v1/products')
         ->assertOk()

@@ -93,7 +93,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Exact 14 Navbar Categories from the Ghorer Bazar Screenshot
+        // Navbar categories shared with the storefront fallback navigation.
         $navCategories = [
             ['name' => 'Offer Zone', 'slug' => 'offer-zone', 'has_dropdown' => false, 'sort_order' => 1],
             ['name' => 'Combos', 'slug' => 'combos', 'has_dropdown' => false, 'sort_order' => 2],
