@@ -29,6 +29,11 @@ import {
   UserX,
   Mail,
   PanelBottom,
+  Activity,
+  Globe,
+  CreditCard,
+  ShieldAlert,
+  Send,
 } from "lucide-react";
 import { useStore } from "@/store/useCartStore";
 import { apiFetch, API_BASE_URL, formatBDT } from "@/lib/api";
@@ -48,6 +53,11 @@ const NAV_LINKS = [
   { href: "/admin/cms", label: "Website CMS", icon: Paintbrush },
   { href: "/admin/footer", label: "Footer Settings", icon: PanelBottom },
   { href: "/admin/settings", label: "Shipping & Payment", icon: Truck },
+  { href: "/admin/pixel-tracking", label: "Pixel & Tracking", icon: Activity },
+  { href: "/admin/seo-feed", label: "SEO & Product Feed", icon: Globe },
+  { href: "/admin/courier-sms", label: "Courier, SMS & WhatsApp", icon: Send },
+  { href: "/admin/payment-gateways", label: "Payment Gateways", icon: CreditCard },
+  { href: "/admin/security-export", label: "Fraud Block & Export", icon: ShieldAlert },
   { href: "/admin/order-notification", label: "Order Notification", icon: Mail },
   { href: "/admin/profile", label: "Admin Settings", icon: Settings },
 ];

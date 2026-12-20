@@ -148,6 +148,17 @@ class CheckoutController extends Controller
 
         $validated['user_id'] = $request->user('sanctum')?->id;
 
+        $security = \App\Models\SiteSetting::getAllSettings()['security'] ?? [];
+        $blockedPhones = array_map('strval', $security['blocked_phones'] ?? []);
+        $blockedIps = array_map('strval', $security['blocked_ips'] ?? []);
+        $normalizedPhone = preg_replace('/\s+/', '', (string) $validated['customer_phone']);
+
+        if (in_array($normalizedPhone, $blockedPhones, true) || in_array((string) $request->ip(), $blockedIps, true)) {
+            return response()->json([
+                'message' => 'Your order could not be processed. Please contact customer support.',
+            ], 422);
+        }
+
         try {
             $result = $placeOrderAction->execute($validated);
         } catch (\Throwable $e) {
@@ -157,6 +168,20 @@ class CheckoutController extends Controller
         if ($sessionId = $request->input('abandoned_session_id')) {
             AbandonedCheckout::ensureTable();
             AbandonedCheckout::query()->where('session_id', (string) $sessionId)->delete();
+        }
+
+        $orderModel = $result['order'] ?? null;
+        if ($orderModel instanceof \App\Modules\Orders\Models\Order) {
+            $integrations = app(\App\Services\IntegrationsService::class);
+            $integrations->sendMetaCapiPurchase($orderModel);
+            $smsSettings = \App\Models\SiteSetting::getAllSettings()['sms'] ?? [];
+            if (! empty($smsSettings['send_on_order_placed'])) {
+                $totalBdt = number_format($orderModel->total_paisa / 100, 0);
+                $integrations->sendOrderSms(
+                    $orderModel->customer_phone,
+                    "Thank you for ordering from Ghorer Bazar! Order #{$orderModel->order_number}, Total: BDT {$totalBdt}."
+                );
+            }
         }
 
         try {

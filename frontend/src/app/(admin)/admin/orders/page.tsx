@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Eye, Printer, Trash2, X, CheckCircle2, Download } from "lucide-react";
+import { Eye, Printer, Trash2, X, CheckCircle2, Download, Truck } from "lucide-react";
 import { useStore } from "@/store/useCartStore";
 import { apiFetch, formatBDT } from "@/lib/api";
 import type { Order } from "@/lib/types";
@@ -150,6 +150,24 @@ export default function AdminOrdersPage() {
       loadOrders();
     },
     [token, loadOrders, selectedOrder, statusFilter]
+  );
+
+  const handleBookCourier = useCallback(
+    async (order: Order) => {
+      if (!token) return;
+      try {
+        const res = await apiFetch<{ message?: string }>(`/admin/orders/${order.id}/book-courier`, {
+          method: "POST",
+          token,
+        });
+        showNotice(res.message || "Booked with Steadfast Courier.");
+        window.dispatchEvent(new Event("admin-orders-updated"));
+        loadOrders();
+      } catch (err) {
+        alert(err instanceof Error ? err.message : "Failed to book courier.");
+      }
+    },
+    [token, loadOrders]
   );
 
   const handleRestoreOrder = useCallback(
@@ -544,6 +562,14 @@ export default function AdminOrdersPage() {
                             className="text-xs text-[#2271b1] hover:underline cursor-pointer"
                           >
                             View
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleBookCourier(order)}
+                            className="text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                            title="Send to Steadfast Courier"
+                          >
+                            <Truck className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"

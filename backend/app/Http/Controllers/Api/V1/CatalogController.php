@@ -145,6 +145,48 @@ class CatalogController extends Controller
 
     public function settings(): JsonResponse
     {
-        return response()->json(['data' => SiteSetting::getAllSettings()]);
+        return response()->json(['data' => SiteSetting::getPublicSettings()]);
+    }
+
+    public function productFeed(Request $request)
+    {
+        $frontendBase = rtrim((string) config('app.frontend_url', 'http://localhost:3000'), '/');
+        $products = Product::query()
+            ->where('is_active', true)
+            ->with([
+                'variants' => fn ($q) => $q->where('is_active', true)->orderByDesc('is_default')->orderBy('price_paisa'),
+                'images' => fn ($q) => $q->orderByDesc('is_primary')->orderBy('sort_order'),
+            ])
+            ->get();
+
+        $lines = ['id,title,description,availability,condition,price,link,image_link,brand'];
+        foreach ($products as $product) {
+            $variant = $product->variants->first();
+            $priceBdt = $variant ? number_format($variant->price_paisa / 100, 2, '.', '') : '0.00';
+            $inStock = $variant && $variant->stock_qty > 0 ? 'in stock' : 'out of stock';
+            $image = $product->images->first()?->url ?? '/images/logo.png';
+            if (str_starts_with($image, '/')) {
+                $image = $frontendBase . $image;
+            }
+            $desc = strip_tags((string) ($product->short_description ?: $product->name));
+            $row = [
+                $product->id,
+                $product->name,
+                $desc,
+                $inStock,
+                'new',
+                "{$priceBdt} BDT",
+                "{$frontendBase}/products/{$product->slug}",
+                $image,
+                'Ghorer Bazar',
+            ];
+            $escaped = array_map(fn ($v) => '"' . str_replace('"', '""', (string) $v) . '"', $row);
+            $lines[] = implode(',', $escaped);
+        }
+
+        return response(implode("\n", $lines), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'inline; filename="ghorer-bazar-product-feed.csv"',
+        ]);
     }
 }

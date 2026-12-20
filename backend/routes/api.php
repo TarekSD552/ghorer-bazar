@@ -21,6 +21,7 @@ Route::prefix('v1')->group(function () {
 
     // Public Storefront Catalog
     Route::get('/settings', [CatalogController::class, 'settings']);
+    Route::get('/feed/products.csv', [CatalogController::class, 'productFeed']);
     Route::get('/categories', [CatalogController::class, 'categories']);
     Route::get('/products', [CatalogController::class, 'products']);
     Route::get('/products/{slug}', [CatalogController::class, 'show']);
@@ -75,6 +76,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/abandoned-checkouts/{id}', [AdminController::class, 'deleteAbandonedCheckout']);
             Route::post('/orders/bulk', [AdminController::class, 'bulkActionOrders']);
             Route::patch('/orders/{order}/status', [AdminController::class, 'updateOrderStatus']);
+            Route::post('/orders/{order}/book-courier', [AdminController::class, 'bookCourier']);
             Route::post('/orders/{id}/restore', [AdminController::class, 'restoreOrder']);
             Route::delete('/orders/{id}/force', [AdminController::class, 'forceDeleteOrder']);
             Route::delete('/orders/{order}', [AdminController::class, 'deleteOrder']);
@@ -109,5 +111,7 @@ Route::prefix('v1')->group(function () {
             Route::put('/users/{user}/role', [AdminController::class, 'updateUserRole']);
             Route::delete('/users/{user}', [AdminController::class, 'deleteUser']);
             Route::get('/audit-logs', [AdminController::class, 'auditLogs']);
+            Route::get('/export/orders', [AdminController::class, 'exportOrders']);
+            Route::get('/export/products', [AdminController::class, 'exportProducts']);
         });
 });

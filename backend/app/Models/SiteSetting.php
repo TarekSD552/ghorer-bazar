@@ -86,8 +86,79 @@ class SiteSetting extends Model
                     'content' => 'If any product is damaged or does not match your expectation upon delivery, you can return it within 3 days for a full replacement or refund.',
                     'is_active' => true,
                 ],
+                [
+                    'id' => 3,
+                    'title' => 'Privacy Policy',
+                    'slug' => 'privacy-policy',
+                    'content' => 'We respect your privacy and protect your personal information. Your name, phone number, and delivery address are used solely to process and deliver your orders.',
+                    'is_active' => true,
+                ],
+                [
+                    'id' => 4,
+                    'title' => 'Terms & Conditions',
+                    'slug' => 'terms-and-conditions',
+                    'content' => 'By placing an order on Ghorer Bazar, you agree to provide accurate delivery details. Orders are subject to stock availability and verification.',
+                    'is_active' => true,
+                ],
+            ],
+            'tracking' => [
+                'fb_pixel_id' => '',
+                'fb_capi_token' => '',
+                'fb_test_event_code' => '',
+                'gtm_id' => '',
+                'ga4_id' => '',
+                'tiktok_pixel_id' => '',
+                'clarity_id' => '',
+                'fb_domain_verification' => '',
+                'custom_head_script' => '',
+            ],
+            'seo' => [
+                'meta_title' => 'Ghorer Bazar | Pure & Organic Food Store Bangladesh',
+                'meta_description' => 'Pure, authentic & organic food products sourced directly from trusted farmers across Bangladesh.',
+                'og_image_url' => '/images/hero-mustard-oil.jpg',
+                'robots_index' => true,
+            ],
+            'courier' => [
+                'default_provider' => 'steadfast',
+                'steadfast' => ['enabled' => false, 'api_key' => '', 'secret_key' => ''],
+                'pathao' => ['enabled' => false, 'client_id' => '', 'client_secret' => '', 'store_id' => ''],
+                'redx' => ['enabled' => false, 'api_token' => ''],
+            ],
+            'sms' => [
+                'enabled' => false,
+                'provider' => 'bulksmsbd',
+                'api_key' => '',
+                'sender_id' => '',
+                'send_on_order_placed' => true,
+                'send_on_status_change' => true,
+            ],
+            'payment_gateways' => [
+                'sslcommerz' => ['enabled' => false, 'sandbox' => true, 'store_id' => '', 'store_password' => ''],
+                'bkash_pg' => ['enabled' => false, 'sandbox' => true, 'app_key' => '', 'app_secret' => '', 'username' => '', 'password' => ''],
+                'stripe' => ['enabled' => false, 'publishable_key' => '', 'secret_key' => ''],
+            ],
+            'security' => [
+                'blocked_phones' => [],
+                'blocked_ips' => [],
+                'max_orders_per_phone_per_day' => 5,
+            ],
+            'whatsapp_widget' => [
+                'enabled' => true,
+                'phone' => '+8801700000000',
+                'default_message' => 'Assalamu Alaikum! I want to know about a product on Ghorer Bazar.',
             ],
         ];
+    }
+
+    public static function getPublicSettings(): array
+    {
+        $all = self::getAllSettings();
+        if (isset($all['tracking']) && is_array($all['tracking'])) {
+            unset($all['tracking']['fb_capi_token']);
+        }
+        unset($all['courier'], $all['sms'], $all['payment_gateways'], $all['security']);
+
+        return $all;
     }
 
     public static function ensureTable(): void

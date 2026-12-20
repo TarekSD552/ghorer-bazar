@@ -987,4 +987,73 @@ class AdminController extends Controller
             'data' => Activity::query()->with('causer:id,name,email')->latest()->limit(50)->get(),
         ]);
     }
+
+    public function exportOrders()
+    {
+        $orders = Order::query()->with('items')->latest()->limit(2000)->get();
+        $lines = ['order_number,customer_name,customer_phone,status,payment_method,payment_status,total_bdt,created_at'];
+        foreach ($orders as $order) {
+            $row = [
+                $order->order_number,
+                $order->customer_name,
+                $order->customer_phone,
+                $order->status,
+                $order->payment_method,
+                $order->payment_status,
+                number_format($order->total_paisa / 100, 2, '.', ''),
+                $order->created_at?->toIso8601String() ?? '',
+            ];
+            $escaped = array_map(fn ($v) => '"' . str_replace('"', '""', (string) $v) . '"', $row);
+            $lines[] = implode(',', $escaped);
+        }
+
+        return response(implode("\n", $lines), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="orders-export.csv"',
+        ]);
+    }
+
+    public function exportProducts()
+    {
+        $products = Product::query()->with(['category:id,name', 'variants'])->latest()->get();
+        $lines = ['id,name,slug,category,is_active,variant_name,sku,price_bdt,stock_qty'];
+        foreach ($products as $product) {
+            $variants = $product->variants->isEmpty() ? [null] : $product->variants;
+            foreach ($variants as $variant) {
+                $row = [
+                    $product->id,
+                    $product->name,
+                    $product->slug,
+                    $product->category?->name ?? '',
+                    $product->is_active ? 'active' : 'inactive',
+                    $variant?->name ?? 'Default',
+                    $variant?->sku ?? '',
+                    $variant ? number_format($variant->price_paisa / 100, 2, '.', '') : '0.00',
+                    $variant?->stock_qty ?? 0,
+                ];
+                $escaped = array_map(fn ($v) => '"' . str_replace('"', '""', (string) $v) . '"', $row);
+                $lines[] = implode(',', $escaped);
+            }
+        }
+
+        return response(implode("\n", $lines), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="products-export.csv"',
+        ]);
+    }
+
+    public function bookCourier(Order $order, \App\Services\IntegrationsService $integrations): JsonResponse
+    {
+        try {
+            $result = $integrations->bookSteadfastCourier($order);
+
+            return response()->json([
+                'data' => $order->fresh(['items', 'user:id,name,email']),
+                'courier' => $result,
+                'message' => $result['message'],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+    }
 }
