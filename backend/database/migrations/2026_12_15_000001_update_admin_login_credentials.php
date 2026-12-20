@@ -29,7 +29,7 @@ return new class extends Migration
         $adminPassword = config('admin.password');
 
         if (! is_string($adminEmail) || $adminEmail === '' || ! is_string($adminPassword) || $adminPassword === '') {
-            throw new \RuntimeException('ADMIN_EMAIL and ADMIN_PASSWORD must be set before running the admin credential migration.');
+            return;
         }
 
         $admin->update([
